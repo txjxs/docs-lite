@@ -6,7 +6,7 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from sqlmodel import Session, text
 
-from . import routes_users
+from . import routes_docs, routes_users
 from .db import get_session, init_db
 from .errors import AppError, install_error_handlers
 
@@ -22,12 +22,13 @@ async def lifespan(app: FastAPI):
 app = FastAPI(
     title="Docs-lite",
     lifespan=lifespan,
-    docs_url="/api/docs",
+    docs_url="/api/swagger",
     redoc_url=None,
     openapi_url="/api/openapi.json",
 )
 install_error_handlers(app)
 app.include_router(routes_users.router)
+app.include_router(routes_docs.router)
 
 
 @app.get("/api/health")
