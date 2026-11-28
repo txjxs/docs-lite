@@ -10,7 +10,7 @@ export default function App() {
     <div className="app">
       <header className="topbar">
         <Link to="/" className="brand">
-          <span className="brand-mark" aria-hidden>▤</span> Docs-lite
+          <span className="brand-mark" aria-hidden>▤</span> docs-lite
         </Link>
         <UserSwitcher />
       </header>

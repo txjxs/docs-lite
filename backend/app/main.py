@@ -21,7 +21,7 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(
-    title="Docs-lite",
+    title="docs-lite",
     lifespan=lifespan,
     docs_url="/api/swagger",
     redoc_url=None,
