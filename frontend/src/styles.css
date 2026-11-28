@@ -161,3 +161,33 @@ select, input {
   .user-switcher select { max-width: 150px; }
   .editor-header { flex-wrap: wrap; }
 }
+
+/* ---------- export menu ---------- */
+.menu { position: relative; }
+.menu-list {
+  position: absolute; right: 0; top: calc(100% + 4px); z-index: 20; min-width: 190px;
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12); padding: 4px; display: flex; flex-direction: column;
+}
+.menu-list button {
+  font: inherit; text-align: left; padding: 8px 10px; border: none; background: none; border-radius: 6px; cursor: pointer; color: var(--text);
+}
+.menu-list button:hover { background: #eef0f3; }
+.menu-error {
+  position: absolute; right: 0; top: calc(100% + 4px); width: 260px; z-index: 20;
+  background: #fdecec; color: var(--danger); border: 1px solid #f5c2c4; border-radius: var(--radius); padding: 8px 10px; font-size: 13px;
+}
+
+/* ---------- print / PDF export: just the title and the document ---------- */
+@media print {
+  @page { margin: 18mm; }
+  :root, body { background: #fff; }
+  .topbar, .back, .toolbar, .readonly-banner, .save-status, .badge, .menu, .editor-header .btn, .field-error { display: none !important; }
+  .content { max-width: none; padding: 0; }
+  .title-input { border: none !important; padding: 0; font-size: 26px; }
+  .paper { border: none; box-shadow: none; padding: 0; margin-top: 12px; min-height: 0; }
+  .paper .ProseMirror { min-height: 0; }
+  .paper .ProseMirror p.is-editor-empty:first-child::before { content: none; }
+  h1, h2, h3 { break-after: avoid; }
+  li, blockquote, pre { break-inside: avoid; }
+}

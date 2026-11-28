@@ -1,9 +1,9 @@
 import Underline from "@tiptap/extension-underline";
 import { Editor, EditorContent, useEditor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { api, ApiError, Doc, errorMessage } from "../api";
+import { api, ApiError, Doc, downloadMarkdown, errorMessage } from "../api";
 import RoleBadge from "../components/RoleBadge";
 import ShareModal from "../components/ShareModal";
 import { ListBackspace } from "../listBackspace";
@@ -51,7 +51,7 @@ export default function EditorPage() {
 function DocEditor({ doc }: { doc: Doc }) {
   const canEdit = doc.role !== "viewer";
   const isOwner = doc.role === "owner";
-  const { status, error, queue, retry } = useAutosave(doc.id);
+  const { status, error, queue, retry, saveNow } = useAutosave(doc.id);
   const [title, setTitle] = useState(doc.title);
   const [titleError, setTitleError] = useState<string | null>(null);
   const [shareOpen, setShareOpen] = useState(false);
@@ -96,6 +96,7 @@ function DocEditor({ doc }: { doc: Doc }) {
         </div>
         <SaveIndicator status={status} error={error} onRetry={retry} hidden={!canEdit} />
         <RoleBadge role={doc.role} />
+        <ExportMenu docId={doc.id} title={title} beforeExport={canEdit ? saveNow : undefined} />
         {isOwner && (
           <button className="btn btn-primary" onClick={() => setShareOpen(true)}>Share</button>
         )}
@@ -114,6 +115,62 @@ function DocEditor({ doc }: { doc: Doc }) {
       </div>
 
       {shareOpen && <ShareModal doc={doc} onClose={() => setShareOpen(false)} />}
+    </div>
+  );
+}
+
+function ExportMenu(props: { docId: number; title: string; beforeExport?: () => Promise<void> }) {
+  const [open, setOpen] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const close = (e: MouseEvent) => !ref.current?.contains(e.target as Node) && setOpen(false);
+    const esc = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    document.addEventListener("mousedown", close);
+    document.addEventListener("keydown", esc);
+    return () => {
+      document.removeEventListener("mousedown", close);
+      document.removeEventListener("keydown", esc);
+    };
+  }, [open]);
+
+  const run = async (fn: () => Promise<void> | void) => {
+    setOpen(false);
+    setBusy(true);
+    setError(null);
+    try {
+      await props.beforeExport?.(); // export what's on screen, not an older saved version
+      await fn();
+    } catch (e) {
+      setError(e instanceof Error && !(e instanceof ApiError) ? e.message : errorMessage(e));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const printPdf = () => {
+    // The browser's "Save as PDF" uses document.title as the default file name.
+    const previous = document.title;
+    document.title = props.title.trim() || "document";
+    window.addEventListener("afterprint", () => (document.title = previous), { once: true });
+    window.print();
+  };
+
+  return (
+    <div className="menu" ref={ref}>
+      <button className="btn" onClick={() => setOpen((o) => !o)} disabled={busy} aria-haspopup="menu" aria-expanded={open}>
+        {busy ? "Exporting…" : "Export ▾"}
+      </button>
+      {open && (
+        <div className="menu-list" role="menu">
+          <button role="menuitem" onClick={() => run(() => downloadMarkdown(props.docId))}>Markdown (.md)</button>
+          <button role="menuitem" onClick={() => run(printPdf)}>PDF (print dialog)</button>
+        </div>
+      )}
+      {error && <div className="menu-error" role="alert">Export failed: {error}</div>}
     </div>
   );
 }

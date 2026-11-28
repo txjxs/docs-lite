@@ -6,6 +6,7 @@ from .access import Access, Action, require_doc
 from .auth import get_current_user
 from .db import get_session
 from .errors import AppError
+from .exporters import content_disposition, to_markdown
 from .models import Document, Share, User, utcnow
 from .sanitize import sanitize_html
 from .schemas import (
@@ -101,6 +102,17 @@ def delete_doc(doc_id: int, user: User = Depends(get_current_user), session: Ses
     session.delete(doc)
     session.commit()
     return Response(status_code=204)
+
+
+@router.get("/{doc_id}/export.md", response_class=Response)
+def export_markdown(doc_id: int, user: User = Depends(get_current_user), session: Session = Depends(get_session)):
+    """Download as Markdown. Same rule as reading: owner, editor and viewer may export."""
+    doc, _ = require_doc(session, doc_id, user, Action.read)
+    return Response(
+        content=to_markdown(doc.title, doc.content_html),
+        media_type="text/markdown; charset=utf-8",
+        headers={"Content-Disposition": content_disposition(doc.title, "md")},
+    )
 
 
 # ---------- sharing (owner only) ----------

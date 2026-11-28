@@ -69,5 +69,14 @@ export function useAutosave(docId: number) {
     };
   }, [flush]);
 
-  return { status, error, queue, retry: flush };
+  /** Save anything pending now and wait until nothing is unsaved (used before export). */
+  const saveNow = useCallback(async () => {
+    for (let i = 0; i < 50 && (hasPending() || inFlight.current); i++) {
+      if (!inFlight.current) await flush();
+      else await new Promise((r) => setTimeout(r, 100));
+    }
+    if (hasPending()) throw new Error("Couldn't save your latest changes");
+  }, [flush]);
+
+  return { status, error, queue, retry: flush, saveNow };
 }

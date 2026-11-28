@@ -112,3 +112,31 @@ export function errorMessage(e: unknown): string {
   }
   return "Something went wrong.";
 }
+
+/** Download a document as Markdown (needs the X-User-Id header, so it can't be a plain link). */
+export async function downloadMarkdown(id: number): Promise<void> {
+  const uid = getStoredUserId();
+  let res: Response;
+  try {
+    res = await fetch(`/api/docs/${id}/export.md`, { headers: uid !== null ? { "X-User-Id": String(uid) } : {} });
+  } catch {
+    throw new ApiError(0, "network_error", "Can't reach the server. Check your connection.");
+  }
+  if (!res.ok) {
+    const err = (await res.json().catch(() => null))?.error;
+    throw new ApiError(res.status, err?.code ?? "error", err?.message ?? `Export failed (${res.status})`);
+  }
+  const cd = res.headers.get("Content-Disposition") ?? "";
+  const utf8 = /filename\*=UTF-8''([^;]+)/i.exec(cd)?.[1];
+  const plain = /filename="([^"]+)"/i.exec(cd)?.[1];
+  const filename = utf8 ? decodeURIComponent(utf8) : plain ?? "document.md";
+
+  const url = URL.createObjectURL(await res.blob());
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
