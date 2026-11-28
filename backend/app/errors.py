@@ -49,7 +49,8 @@ def install_error_handlers(app: FastAPI) -> None:
     @app.exception_handler(RequestValidationError)
     async def validation_error(request: Request, exc: RequestValidationError):
         details = [
-            {"field": ".".join(str(p) for p in e["loc"] if p != "body"), "message": e["msg"]}
+            # loc is e.g. ("body", "title"): drop only the leading location part, not a field named "body"
+            {"field": ".".join(str(p) for p in e["loc"][1:]) if e["loc"] and e["loc"][0] in ("body", "query", "path", "header") else ".".join(map(str, e["loc"])), "message": e["msg"]}
             for e in exc.errors()
         ]
         return JSONResponse(_body("validation_error", "Invalid request", details), status_code=422)

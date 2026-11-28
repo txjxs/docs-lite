@@ -34,6 +34,15 @@ export interface Share {
   role: "viewer" | "editor";
 }
 
+export interface Comment {
+  id: number;
+  doc_id: number;
+  author_id: number;
+  author_name: string;
+  body: string;
+  created_at: string;
+}
+
 export class ApiError extends Error {
   constructor(
     public status: number,
@@ -98,6 +107,9 @@ export const api = {
   share: (id: number, user_id: number, role: Share["role"]) =>
     request<Share[]>("POST", `/docs/${id}/shares`, { user_id, role }),
   revoke: (id: number, user_id: number) => request<void>("DELETE", `/docs/${id}/shares/${user_id}`),
+  listComments: (id: number) => request<Comment[]>("GET", `/docs/${id}/comments`),
+  addComment: (id: number, body: string) => request<Comment>("POST", `/docs/${id}/comments`, { body }),
+  deleteComment: (id: number, commentId: number) => request<void>("DELETE", `/docs/${id}/comments/${commentId}`),
   importFile: (file: File) => {
     const fd = new FormData();
     fd.append("file", file);

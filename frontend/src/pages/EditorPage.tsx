@@ -1,9 +1,10 @@
 import Underline from "@tiptap/extension-underline";
 import { Editor, EditorContent, useEditor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { api, ApiError, Doc, downloadMarkdown, errorMessage } from "../api";
+import CommentsPanel from "../components/CommentsPanel";
 import RoleBadge from "../components/RoleBadge";
 import ShareModal from "../components/ShareModal";
 import { ListBackspace } from "../listBackspace";
@@ -55,6 +56,9 @@ function DocEditor({ doc }: { doc: Doc }) {
   const [title, setTitle] = useState(doc.title);
   const [titleError, setTitleError] = useState<string | null>(null);
   const [shareOpen, setShareOpen] = useState(false);
+  const [commentsOpen, setCommentsOpen] = useState(true);
+  const [commentCount, setCommentCount] = useState(0);
+  const onCount = useCallback((n: number) => setCommentCount(n), []);
 
   const editor = useEditor({
     extensions: [
@@ -79,7 +83,7 @@ function DocEditor({ doc }: { doc: Doc }) {
   };
 
   return (
-    <div className="editor-page">
+    <div className={`editor-page ${commentsOpen ? "with-comments" : ""}`}>
       <div className="editor-header">
         <Link to="/" className="back" aria-label="Back to documents">←</Link>
         <div className="title-wrap">
@@ -96,6 +100,13 @@ function DocEditor({ doc }: { doc: Doc }) {
         </div>
         <SaveIndicator status={status} error={error} onRetry={retry} hidden={!canEdit} />
         <RoleBadge role={doc.role} />
+        <button
+          className={`btn ${commentsOpen ? "btn-active" : ""}`}
+          onClick={() => setCommentsOpen((o) => !o)}
+          aria-pressed={commentsOpen}
+        >
+          Comments{commentCount ? ` (${commentCount})` : ""}
+        </button>
         <ExportMenu docId={doc.id} title={title} beforeExport={canEdit ? saveNow : undefined} />
         {isOwner && (
           <button className="btn btn-primary" onClick={() => setShareOpen(true)}>Share</button>
@@ -110,8 +121,14 @@ function DocEditor({ doc }: { doc: Doc }) {
         </div>
       )}
 
-      <div className={`paper ${canEdit ? "" : "readonly"}`}>
-        <EditorContent editor={editor} />
+      <div className="editor-body">
+        <div className={`paper ${canEdit ? "" : "readonly"}`}>
+          <EditorContent editor={editor} />
+        </div>
+        {/* kept mounted while hidden so the count in the button stays right */}
+        <div hidden={!commentsOpen} className="comments-col">
+          <CommentsPanel doc={doc} onCount={onCount} />
+        </div>
       </div>
 
       {shareOpen && <ShareModal doc={doc} onClose={() => setShareOpen(false)} />}

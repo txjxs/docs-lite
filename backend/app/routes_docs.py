@@ -7,7 +7,7 @@ from .auth import get_current_user
 from .db import get_session
 from .errors import AppError
 from .exporters import content_disposition, to_markdown
-from .models import Document, Share, User, utcnow
+from .models import Comment, Document, Share, User, utcnow
 from .sanitize import sanitize_html
 from .schemas import (
     DocCreate, DocList, DocOut, DocSummary, DocUpdate, ShareCreate, ShareOut,
@@ -95,9 +95,10 @@ def update_doc(
 @router.delete("/{doc_id}", status_code=204)
 def delete_doc(doc_id: int, user: User = Depends(get_current_user), session: Session = Depends(get_session)):
     doc, _ = require_doc(session, doc_id, user, Action.manage)
-    # Shares must be gone before the doc row (FK). Without ORM relationships the unit of work
+    # Shares and comments must be gone before the doc row (FK). Without ORM relationships the unit of work
     # doesn't know the order, so delete them explicitly and flush first.
     session.exec(sa_delete(Share).where(Share.doc_id == doc.id))
+    session.exec(sa_delete(Comment).where(Comment.doc_id == doc.id))
     session.flush()
     session.delete(doc)
     session.commit()

@@ -53,3 +53,20 @@ class ShareOut(BaseModel):
     name: str
     email: str
     role: Role
+
+
+MAX_COMMENT_CHARS = 2000
+
+
+class CommentCreate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    body: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=MAX_COMMENT_CHARS)]
+
+
+class CommentOut(BaseModel):
+    id: int
+    doc_id: int
+    author_id: int
+    author_name: str
+    body: str
+    created_at: datetime

@@ -5,6 +5,8 @@
 | Read                    |  ok   |  ok    |  ok    | 404  |
 | Edit title/content      |  ok   |  ok    |  403   | 404  |
 | Delete / share / revoke |  ok   |  403   |  403   | 404  |
+| Read / add comments     |  ok   |  ok    |  ok    | 404  |
+| Delete a comment        |  any  |  own   |  own   | 404  |
 """
 from enum import Enum
 from typing import Optional
@@ -25,12 +27,14 @@ class Action(str, Enum):
     read = "read"
     edit = "edit"
     manage = "manage"  # delete, share, revoke
+    comment = "comment"  # read + add comments
 
 
 ALLOWED: dict[Action, set[Access]] = {
     Action.read: {Access.owner, Access.editor, Access.viewer},
     Action.edit: {Access.owner, Access.editor},
     Action.manage: {Access.owner},
+    Action.comment: {Access.owner, Access.editor, Access.viewer},
 }
 
 

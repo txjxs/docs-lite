@@ -41,3 +41,13 @@ class Share(SQLModel, table=True):
     doc_id: int = Field(foreign_key="document.id", index=True)
     user_id: int = Field(foreign_key="user.id", index=True)
     role: Role
+
+
+class Comment(SQLModel, table=True):
+    id: Optional[int] = Field(default=None, primary_key=True)
+    doc_id: int = Field(foreign_key="document.id", index=True)
+    author_id: int = Field(foreign_key="user.id")
+    body: str = Field(sa_column=Column(Text, nullable=False))  # plain text, never rendered as HTML
+    created_at: datetime = Field(
+        default_factory=utcnow, sa_column=Column(DateTime(timezone=True), nullable=False)
+    )

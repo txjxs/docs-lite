@@ -154,6 +154,39 @@ select, input {
 .share-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .share-name .muted { font-size: 13px; margin-left: 4px; }
 
+/* ---------- comments ---------- */
+.content:has(.with-comments) { max-width: 1280px; }
+.btn-active { background: #e0ebff; border-color: #c7d8fb; color: #1e4fbf; }
+.editor-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: start; }
+.with-comments .editor-body { grid-template-columns: minmax(0, 1fr) 300px; }
+.comments-col[hidden] { display: none; }
+.comments {
+  position: sticky; top: 110px; margin-top: 14px; background: var(--surface);
+  border: 1px solid var(--border); border-radius: var(--radius); padding: 14px;
+  max-height: calc(100vh - 130px); display: flex; flex-direction: column;
+}
+.comments-head { display: flex; align-items: center; justify-content: space-between; }
+.comments-head h2 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); margin: 0; }
+.small { font-size: 13px; }
+.comment-list { list-style: none; margin: 8px 0 0; padding: 0; overflow-y: auto; flex: 1; min-height: 0; }
+.comment { padding: 10px 0; border-top: 1px solid var(--border); }
+.comment:first-child { border-top: none; }
+.comment-meta { display: flex; align-items: center; gap: 6px; font-size: 13px; }
+.comment-del { margin-left: auto; font-size: 12px; }
+.comment-body { margin: 6px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 14px; }
+.comment-form { margin-top: 10px; border-top: 1px solid var(--border); padding-top: 10px; }
+.comment-form textarea {
+  width: 100%; font: inherit; font-size: 14px; padding: 8px 10px; resize: vertical;
+  border: 1px solid var(--border); border-radius: 6px;
+}
+.comment-form textarea:focus { outline: none; border-color: var(--primary); }
+.comment-form-row { display: flex; align-items: center; justify-content: space-between; margin-top: 6px; gap: 8px; }
+
+@media (max-width: 900px) {
+  .with-comments .editor-body { grid-template-columns: minmax(0, 1fr); }
+  .comments { position: static; max-height: none; }
+}
+
 @media (max-width: 640px) {
   .content { padding: 16px; }
   .paper { padding: 20px 18px; }
@@ -182,8 +215,9 @@ select, input {
 @media print {
   @page { margin: 18mm; }
   :root, body { background: #fff; }
-  .topbar, .back, .toolbar, .readonly-banner, .save-status, .badge, .menu, .editor-header .btn, .field-error { display: none !important; }
-  .content { max-width: none; padding: 0; }
+  .topbar, .back, .toolbar, .readonly-banner, .comments-col, .save-status, .badge, .menu, .editor-header .btn, .field-error { display: none !important; }
+  .content, .content:has(.with-comments) { max-width: none; padding: 0; }
+  .with-comments .editor-body { grid-template-columns: 1fr; }
   .title-input { border: none !important; padding: 0; font-size: 26px; }
   .paper { border: none; box-shadow: none; padding: 0; margin-top: 12px; min-height: 0; }
   .paper .ProseMirror { min-height: 0; }
