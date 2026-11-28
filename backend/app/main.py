@@ -1,12 +1,14 @@
 from contextlib import asynccontextmanager
 from pathlib import Path
 
-from fastapi import Depends, FastAPI, HTTPException, Request
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi import Depends, FastAPI
+from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from sqlmodel import Session, text
 
+from . import routes_users
 from .db import get_session, init_db
+from .errors import AppError, install_error_handlers
 
 FRONTEND_DIST = Path(__file__).resolve().parents[2] / "frontend" / "dist"
 
@@ -24,6 +26,8 @@ app = FastAPI(
     redoc_url=None,
     openapi_url="/api/openapi.json",
 )
+install_error_handlers(app)
+app.include_router(routes_users.router)
 
 
 @app.get("/api/health")
@@ -34,7 +38,7 @@ def health(session: Session = Depends(get_session)):
 
 @app.api_route("/api/{path:path}", methods=["GET", "POST", "PATCH", "PUT", "DELETE"])
 def api_not_found(path: str):
-    raise HTTPException(status_code=404, detail="Not found")
+    raise AppError(404, "not_found", "Not found")
 
 
 # --- Serve built frontend (prod). In dev, Vite serves it and proxies /api. ---
