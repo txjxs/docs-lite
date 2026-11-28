@@ -1,19 +1,27 @@
-import { useEffect, useState } from "react";
+import { Link, Route, Routes } from "react-router-dom";
+import UserSwitcher from "./components/UserSwitcher";
+import Dashboard from "./pages/Dashboard";
+import EditorPage from "./pages/EditorPage";
+import { useUser } from "./user";
 
 export default function App() {
-  const [health, setHealth] = useState<string>("checking…");
-
-  useEffect(() => {
-    fetch("/api/health")
-      .then((r) => r.json())
-      .then((d) => setHealth(`${d.status} (db: ${d.db})`))
-      .catch(() => setHealth("unreachable"));
-  }, []);
-
+  const { current } = useUser();
   return (
-    <main style={{ fontFamily: "system-ui, sans-serif", padding: 32 }}>
-      <h1>Docs-lite</h1>
-      <p>API health: {health}</p>
-    </main>
+    <div className="app">
+      <header className="topbar">
+        <Link to="/" className="brand">
+          <span className="brand-mark" aria-hidden>▤</span> Docs-lite
+        </Link>
+        <UserSwitcher />
+      </header>
+      <main className="content">
+        {/* key on user: switching user remounts pages so nothing from the previous user leaks */}
+        <Routes>
+          <Route path="/" element={<Dashboard key={current?.id} />} />
+          <Route path="/d/:id" element={<EditorPage key={current?.id} />} />
+          <Route path="*" element={<div className="center-state">Page not found. <Link to="/">Go home</Link></div>} />
+        </Routes>
+      </main>
+    </div>
   );
 }
