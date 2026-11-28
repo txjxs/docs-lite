@@ -3,7 +3,7 @@
 A lightweight collaborative document editor: create, format, import, share and reopen documents.
 
 **Live:** https://docs-lite-jgow.onrender.com (Render free tier: the first request after idle takes approx. 50 s)
-**Walkthrough video:** `video-link.txt`
+**Walkthrough video:** https://www.loom.com/share/30f846757d794cc0bdf377c916c6fc6f (also in `video-link.txt`)
 
 ## Features
 - Create, rename, edit and delete documents; autosave (800 ms debounce) with a Saving / Saved / Error indicator

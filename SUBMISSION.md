@@ -2,7 +2,7 @@
 
 **Candidate:** Tejas Nisar
 **Live URL:** https://docs-lite-jgow.onrender.com (free tier: the first request after idle takes approx. 50 s)
-**Video:** see `video-link.txt`
+**Video:** https://www.loom.com/share/30f846757d794cc0bdf377c916c6fc6f (also in `video-link.txt`)
 
 ## Included in this folder
 | Item | Location |
