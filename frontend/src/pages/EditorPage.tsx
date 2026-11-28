@@ -6,6 +6,7 @@ import { Link, useParams } from "react-router-dom";
 import { api, ApiError, Doc, errorMessage } from "../api";
 import RoleBadge from "../components/RoleBadge";
 import ShareModal from "../components/ShareModal";
+import { ListBackspace } from "../listBackspace";
 import { SaveStatus, useAutosave } from "../useAutosave";
 
 export default function EditorPage() {
@@ -60,6 +61,7 @@ function DocEditor({ doc }: { doc: Doc }) {
       // Only nodes/marks the backend sanitizer keeps (no strike / horizontal rule).
       StarterKit.configure({ heading: { levels: [1, 2, 3] }, strike: false, horizontalRule: false }),
       Underline,
+      ListBackspace,
     ],
     content: doc.content_html,
     editable: canEdit,
@@ -152,6 +154,13 @@ function Toolbar({ editor }: { editor: Editor | null }) {
       {btn(<i>I</i>, "Italic (⌘I)", editor.isActive("italic"), () => c().toggleItalic().run())}
       {btn(<u>U</u>, "Underline (⌘U)", editor.isActive("underline"), () => c().toggleUnderline().run())}
       <span className="tb-sep" />
+      {/* Normal text: turns selected headings / list items back into plain paragraphs */}
+      {btn(
+        "Text",
+        "Normal text",
+        editor.isActive("paragraph") && !editor.isActive("bulletList") && !editor.isActive("orderedList"),
+        () => c().clearNodes().run(),
+      )}
       {([1, 2, 3] as const).map((level) =>
         <span key={level}>
           {btn(`H${level}`, `Heading ${level}`, editor.isActive("heading", { level }), () =>
