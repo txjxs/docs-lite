@@ -193,6 +193,8 @@ select, input {
   .doc-meta { display: none; }
   .user-switcher select { max-width: 150px; }
   .editor-header { flex-wrap: wrap; }
+  /* title keeps the first row (next to the back arrow); badges and buttons wrap below it */
+  .title-wrap { flex: 1 1 calc(100% - 48px); }
 }
 
 /* ---------- export menu ---------- */
