@@ -7,7 +7,7 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from sqlmodel import Session, text
 
-from . import routes_docs, routes_users
+from . import routes_docs, routes_import, routes_users
 from .db import get_session, init_db
 from .errors import AppError, install_error_handlers
 
@@ -30,6 +30,7 @@ app = FastAPI(
 install_error_handlers(app)
 app.include_router(routes_users.router)
 app.include_router(routes_docs.router)
+app.include_router(routes_import.router)
 
 
 @app.get("/api/health")
