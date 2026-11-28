@@ -1,3 +1,4 @@
+import os
 from contextlib import asynccontextmanager
 from pathlib import Path
 
@@ -34,7 +35,11 @@ app.include_router(routes_docs.router)
 @app.get("/api/health")
 def health(session: Session = Depends(get_session)):
     session.exec(text("SELECT 1"))
-    return {"status": "ok", "db": session.get_bind().dialect.name}
+    return {
+        "status": "ok",
+        "db": session.get_bind().dialect.name,
+        "commit": os.getenv("RENDER_GIT_COMMIT", "local")[:7],  # set automatically by Render
+    }
 
 
 @app.api_route("/api/{path:path}", methods=["GET", "POST", "PATCH", "PUT", "DELETE"])
