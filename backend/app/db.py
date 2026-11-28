@@ -1,5 +1,6 @@
 import os
 
+from sqlalchemy import event
 from sqlalchemy.pool import StaticPool
 from sqlmodel import Session, SQLModel, create_engine
 
@@ -23,6 +24,12 @@ if DATABASE_URL.startswith("sqlite"):
         _engine_kwargs["poolclass"] = StaticPool
 
 engine = create_engine(DATABASE_URL, **_engine_kwargs)
+
+if engine.dialect.name == "sqlite":
+    # SQLite ignores foreign keys unless asked; enforce them so local/tests behave like Postgres.
+    @event.listens_for(engine, "connect")
+    def _sqlite_fk_on(dbapi_conn, _):
+        dbapi_conn.execute("PRAGMA foreign_keys=ON")
 
 
 def init_db() -> None:

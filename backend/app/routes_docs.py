@@ -1,4 +1,5 @@
 from fastapi import APIRouter, Depends, Response
+from sqlalchemy import delete as sa_delete
 from sqlmodel import Session, col, select
 
 from .access import Access, Action, require_doc
@@ -93,8 +94,10 @@ def update_doc(
 @router.delete("/{doc_id}", status_code=204)
 def delete_doc(doc_id: int, user: User = Depends(get_current_user), session: Session = Depends(get_session)):
     doc, _ = require_doc(session, doc_id, user, Action.manage)
-    for share in session.exec(select(Share).where(Share.doc_id == doc.id)).all():
-        session.delete(share)
+    # Shares must be gone before the doc row (FK). Without ORM relationships the unit of work
+    # doesn't know the order, so delete them explicitly and flush first.
+    session.exec(sa_delete(Share).where(Share.doc_id == doc.id))
+    session.flush()
     session.delete(doc)
     session.commit()
     return Response(status_code=204)
